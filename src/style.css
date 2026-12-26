@@ -19,6 +19,8 @@ button.on strong,button:hover strong {color:#963d0d}
 button kbd {font:1.05cqw 'Press Start 2P';padding:.46cqw .38cqw .31cqw;border:.17cqw solid currentColor}
 .loading,.modal{display:grid;place-content:center;text-align:center;background:#080b1ad6;pointer-events:auto}
 .loading {background:radial-gradient(ellipse at bottom,#182549,#090c1c 75%)}
+.boot{background:linear-gradient(90deg,#05061ae8,transparent 73%),var(--cover-preview,none) center/cover #070a15;justify-content:start;padding-left:4cqw}
+.boot h1{font-size:2.35cqw}
 h1,.loading p,.eyebrow{font-family:'Press Start 2P',monospace;font-weight:400}
 h1 {color:var(--gold);margin:0;font-size:3.3cqw;text-shadow:.22cqw .32cqw #872530}
 .loading p,.eyebrow{color:var(--sky);font-size:1.04cqw;letter-spacing:.08em;margin:2.4cqw 0 1.5cqw}
@@ -80,16 +82,20 @@ button:disabled,button:disabled:hover{opacity:.42;pointer-events:none}
 .brief .hint{font:1.32cqw/1.45 'Russo One';color:#d1d9ee;padding:.4cqw 1.35cqw;border-left:.3cqw solid var(--sky)}
 .brief nav{justify-content:flex-start;margin-top:3.4cqw}
 .brief nav button{min-width:13cqw}
+.finale{background:#050615;isolation:isolate}
+.finale img,.finale:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.finale:before{content:"";z-index:-1;background:linear-gradient(90deg,#050615 1%,#070820f2 26%,#05061500 62%)}
 .finale article{width:34cqw}
 .finale h1{font-size:4cqw}
 .finale p{font-size:1.55cqw}
 .choice .row button{font-size:1.29cqw}
-.opening{position:absolute;inset:0;overflow:hidden}
+.opening{position:absolute;inset:0;overflow:hidden;background-color:#030719}
 button.opening,button.opening:is(:hover,:active,.on,:focus-visible){
   position:absolute;inset:0;width:100%;height:100%;padding:0;box-shadow:none;
-  background:#030719;transform:none;display:block;cursor:pointer;overflow:hidden
+  background-color:#030719;transform:none;display:block;cursor:pointer;overflow:hidden
 }
 .opening img,.opening .rain,.opening .rain i,.opening .start{display:block;position:absolute;pointer-events:none}
+.opening,button.opening:is(:hover,:active,.on,:focus-visible){background-image:var(--cover-preview,none);background-size:cover;background-position:center}
 .opening .poster{inset:0;width:100%;height:100%;object-fit:cover;animation:lightning 7.2s ease-out infinite}
 .opening .rain{inset:0;background:linear-gradient(90deg,rgba(0,0,31,.27),transparent 59%)}
 .opening .rain i{top:-10%;width:.105cqw;height:5.7cqw;background:linear-gradient(transparent,#b6d7ff98);animation:rainfall linear infinite}

@@ -28,9 +28,8 @@ const flag=(value:boolean)=>value?'ВКЛ':'ВЫКЛ'
 function cards(second:boolean,hero:Hero){
   return heroes.map(k=>{
     const data=bios[k]
-    const portrait=asset('fighters/card-'+k+'.png')
     return '<button type="button" class="fighter" data-action="pick-'+k+'" style="--accent:'+colors[k]+'" '+
-      (second&&hero===k?'disabled':'')+'><img alt="" src="'+portrait+'"><b>'+names[k]+'</b>'+
+      (second&&hero===k?'disabled':'')+'><b>'+names[k]+'</b>'+
       '<span>'+data.role+'</span><small>'+data.skills+'</small></button>'
   }).join('')
 }
@@ -70,7 +69,34 @@ const bossAdvice=[
   'Уходи в сторону от рывков Варго. Перепрыгивай волны и отражай огненные снаряды.'
 ]
 
+// Удерживаем декодированные картинки при смене экранов и повторном выборе героя.
+function picture(key:string,css='',alt='',priority:'high'|'auto'='high'){
+  const img=new Image()
+  img.className=css
+  img.alt=alt
+  img.fetchPriority=priority
+  img.src=asset(key)
+  void img.decode().catch(()=>{ /* Текст и кнопки доступны даже без иллюстрации. */ })
+  return img
+}
+
 export class Menu {
+  private poster=picture('city/splash.png','poster')
+  private logo=picture('city/logo.svg','logo','Ночной квартал')
+  readonly portraits=new Map(heroes.map(k=>[k,picture('fighters/card-'+k+'.png')] as const))
+  private endingArt?:HTMLImageElement
+
+  prepareEnding(){
+    const img=this.endingArt
+    if(!img||img.complete&&!img.naturalWidth){
+      this.endingArt=picture('city/ending.png','ending-art','','auto')
+    }else if(img.complete){
+      // После длинного уровня браузер мог освободить декодированную копию.
+      void img.decode().catch(()=>{})
+    }
+    return this.endingArt!
+  }
+
   private focus=0
   private buttons:HTMLButtonElement[]=[]
   private fade=0
@@ -115,12 +141,11 @@ export class Menu {
     const resume=sum.canResume&&!o.arcade?btn('continue','Продолжить · '+number(sum.savedLevel+1)):''
     const back=btn('title','В меню')
     const modal=(hint:string,title:string,content:string)=>'<div class="modal"><section><div class="eyebrow">'+hint+'</div><h1>'+title+'</h1>'+content+'</section></div>'
-    const poster='<img class="poster" src="'+asset('city/splash.png')+'" alt="">'
     let html=''
     if(mode==='splash'||mode==='title'){
       const rain=Array.from({length:64},(_,i)=>
         '<i style="left:'+(i*37%116)+'%;animation-duration:'+(630+i*7)+'ms;animation-delay:-'+((i+12)*719%1600)+'ms"></i>').join('')
-      const art=poster+'<span class="rain">'+rain+'</span><img class="logo" src="'+asset('city/logo.svg')+'" alt="Ночной квартал">'
+      const art='<span class="rain">'+rain+'</span>'
       if(mode==='splash'){
         html='<button data-action="start" type="button" class="opening" aria-label="Ночной квартал. Начать">'+art+
           '<span class="start"><b>НАЧАТЬ</b><small>ENTER &nbsp;/&nbsp; START</small></span></button>'
@@ -152,7 +177,7 @@ export class Menu {
     }else if(mode==='error'){
       html=modal('ЗАГРУЗКА','НЕТ СВЯЗИ','<p>Не удалось загрузить локацию.</p><nav>'+btn('reload','Повторить')+back+'</nav>')
     }else if(mode==='finale'){
-      html='<div class="brief finale" style="background-image:linear-gradient(90deg,#050615 1%,#070820f2 26%,#05061500 62%),url('+asset('city/ending.png')+')">'+
+      html='<div class="brief finale">'+
         '<article><div class="eyebrow">'+modeTitle+' / 08 ИЗ 08</div><h1>РАССВЕТ</h1><p>'+ending+'</p><div class="task">'+score+
         '</div><p>Рекорд &nbsp; '+sum.best+'</p><nav>'+back+'</nav></article></div>'
     }else if(mode==='playing'&&sum.practice){
@@ -192,7 +217,14 @@ export class Menu {
         '<p>'+score+'</p><nav class="row">'+(win?btn('next','Дальше · '+campaign[sum.level+1].title):resume+btn('retry',o.arcade?'С начала':'Заново'))+back+'</nav>')
     }
     const submenu=mode==='select'||mode==='route'||(!sum.inGame&&(mode==='help'||mode==='moves'))
-    panel.innerHTML=(submenu?'<div class="opening backdrop">'+poster+'</div>':'')+html
+    panel.innerHTML=(submenu?'<div class="opening backdrop"></div>':'')+html
+    const cover=panel.querySelector('.opening')
+    if(cover){
+      cover.prepend(this.poster)
+      if(!submenu)cover.querySelector('.rain')!.after(this.logo)
+    }
+    if(mode==='select')for(const [k,img] of this.portraits)panel.querySelector('[data-action="pick-'+k+'"]')!.prepend(img)
+    if(mode==='finale')panel.querySelector('.finale')!.prepend(this.prepareEnding())
     this.buttons=Array.from(panel.querySelectorAll('button:not(:disabled)'))
     let index=mode==='select'?this.buttons.findIndex(b=>b.dataset.action==='pick-'+(sum.selectingSecond?o.partner:o.hero)):0
     if(mode==='route')index=sum.unlocked

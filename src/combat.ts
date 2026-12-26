@@ -3,11 +3,12 @@ import type { Controls, Difficulty, Effect, Fighter, Hazard, Hero, Item, Kind, M
 import { arms, combo, counter, isBoss, rush, special, stats, tactic } from './moves'
 import type { Intent, Move } from './moves'
 import { escort, streets } from './waves'
-import { meals, type Container, type Food } from './loot'
+import { meals } from './loot'
 
 type Dir = 1 | -1
 const W = 960, PAD = 50, TOP = 395, BOTTOM = 506, SCROLL = 320
 const ENCOUNTER_X = 835
+const flankers = new Set<Kind>(['punk', 'hood', 'knife', 'boxer', 'ninja', 'kick', 'agent'])
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max))
 const sign = (v: number): Dir => v < 0 ? -1 : 1
 // Сложность меняет напор и цену ошибки. Запас здоровья бойцов не зависит от режима.
@@ -87,6 +88,7 @@ class Actor implements Fighter {
   juggles = 0
   guardReady = 0
   flankReady = 0
+  flankTarget?: Actor
   flankUntil = 0
   flankY = 0
   flankDir: Dir = 1
@@ -215,9 +217,11 @@ export class Combat implements Match {
   private get scene() { return streets[this.level][this.stage] }
 
   private beginSection(initial = false) {
-    const { crate: [x, y, container, food], supply, approach } = this.scene
-    const cache = (x: number, y: number, container: Container, food: Food) =>
-      this.items.push({ id: ++this.seq, kind: 'crate', x, y, container, food })
+    const { crate: [position, y, container, food], supply } = this.scene
+    // К тайнику на подходе можно вернуться даже после полного сдвига камеры.
+    const x = position === 'approach' ? SCROLL + 108 + (this.stage % 3) * 34
+      : this.walkIn ? Math.round(790 + position * .46) : position
+    this.items.push({ id: ++this.seq, kind: 'crate', x, y, container, food })
     if (this.walkIn) {
       this.status = 'approach'
       for (const p of this.players) {
@@ -225,13 +229,9 @@ export class Combat implements Match {
         p.y = p.player === 1 ? 467 : 435
         p.dir = 1
       }
-      // Даже при полном сдвиге камеры к первому тайнику можно вернуться за лечением.
-      cache(SCROLL + 108 + (this.stage % 3) * 34, y < 450 ? 490 : 408, ...approach)
-      cache(Math.round(790 + x * .46), y, container, food)
-      // Оружие на пути к бою, вне радиуса подбора при ударе по первому тайнику.
+      // Оружие на пути к бою, вне радиуса подбора при ударе по тайнику на подходе.
       if (supply) this.item(supply[0], Math.round(565 + supply[1] * .4), supply[2])
     } else {
-      cache(x, y, container, food)
       if (supply) this.item(...supply)
       this.spawn(initial)
     }
@@ -257,8 +257,11 @@ export class Combat implements Match {
       if (isBoss(kind) && pair) a.hp = a.maxHp = Math.round(a.hp * 1.52)
       if (this.wave || this.walkIn) {
         a.entering = true
-        a.x = this.cameraX + (dir === 1 ? -87 : W + 87) - dir * i * 19
-        a.walkAfter = this.time + (this.wave ? .5 + i * (this.wave % 2 ? .18 : .35) : .1 + i * .14)
+        // Первая пара выходит почти вместе, остальные догоняют её по своим рядам.
+        const depth = 87 + Math.floor(i / 2) * 34
+        a.x = this.cameraX + (dir === 1 ? -depth : W + depth)
+        a.walkAfter = this.time + (this.wave ? .36 : .1) + (i % 2) * .17 +
+          Math.floor(i / 2) * (this.wave % 2 ? .62 : .43)
       }
       this.fighters.push(a)
     })
@@ -669,6 +672,19 @@ export class Combat implements Match {
     b.vy = c.y * 191
   }
 
+  // Для обхода нужен напарник впереди и свободное место по другую сторону героя.
+  private canFlank(a: Actor, target: Actor, distance: number) {
+    let covered = false
+    for (const b of this.fighters) {
+      if (b === a || b.player || !b.hp || b.entering || b.pose === 'held' || b.pose === 'down') continue
+      if (b.flankUntil > this.time && b.flankTarget === target) return false
+      const gap = (target.x - b.x) * a.dir
+      if (gap < 0 && gap > -220) return false
+      if (gap > 0 && gap < distance - 20 && b.flankUntil <= this.time) covered = true
+    }
+    return covered
+  }
+
   private ai(a: Actor, players: Actor[], dt: number) {
     const targets = players.filter(p => p.hp && p.pose !== 'down')
     if (!targets.length || this.time < a.walkAfter) {
@@ -677,32 +693,36 @@ export class Combat implements Match {
     }
     const distance = (p: Actor) => Math.abs(p.x - a.x) + 2 * Math.abs(p.y - a.y)
       + (p.player === 1 + a.id % 2 ? 0 : 98)
-    const target = targets.reduce((best, p) => distance(p) < distance(best) ? p : best)
+    // Во время обхода напарник может оказаться ближе. Заканчиваем манёвр у выбранного героя.
+    const target = a.flankTarget && a.flankUntil > this.time && targets.includes(a.flankTarget)
+      ? a.flankTarget : targets.reduce((best, p) => distance(p) < distance(best) ? p : best)
     const dx = target.x - a.x, dy = target.y - a.y
     if (dx) a.dir = sign(dx)
     const ready = this.time >= a.ready
     const plan = tactic(a.kind, a.strikes, a.phase2, a.skin, a.weapon > 0)
     const speed = stats[a.kind].speed * this.tuning.pace * (a.phase2 ? 1.28 : 1)
-    const agile = a.kind === 'hood' || a.kind === 'kick' || a.kind === 'ninja' || a.kind === 'knife'
-    // Улица занята товарищем. Быстрый враг пытается зайти с другой стороны через дальний ряд.
-    if (agile && this.difficulty !== 'easy') {
-      if (this.time >= a.flankReady && Math.abs(dx) > 140 && Math.abs(dx) < 280 &&
-        (a.dir > 0 ? target.x - this.cameraX < W - 158 : target.x - this.cameraX > 158) &&
-        this.fighters.some(b => !b.player && b.hp && !b.entering && b.flankUntil <= this.time &&
-          (target.x - b.x) * a.dir > 0 && Math.abs(target.x - b.x) < Math.abs(dx) - 25)) {
-        a.flankUntil = this.time + 1.65
+    // Агент держит дистанцию, пока готовится бросить нож.
+    if (this.difficulty !== 'easy' && flankers.has(a.kind) && !plan.move.shot) {
+      const room = (dir: Dir) => dir > 0 ? this.cameraX + W - PAD - target.x : target.x - this.cameraX - PAD
+      if (this.time >= a.flankReady && Math.abs(dx) > 110 && Math.abs(dx) < 315 && room(a.dir) > 110 &&
+        this.canFlank(a, target, Math.abs(dx))) {
+        a.flankTarget = target
+        a.flankUntil = this.time + 2.4
         a.flankReady = this.time + 5.2
         a.flankY = target.y < 450 ? BOTTOM : TOP
         a.flankDir = a.dir
       }
-      if (this.time < a.flankUntil && dx * a.flankDir > -95) {
+      if (a.flankTarget === target && this.time < a.flankUntil && room(a.flankDir) >= 95 &&
+        dx * a.flankDir > -95 && Math.abs(a.flankY - target.y) > 34) {
         const offset = a.flankY - a.y
         a.dir = a.flankDir
-        a.x += a.dir * speed * (Math.abs(offset) > 34 ? .67 : 1.49) * dt
+        if (Math.abs(dx) > 85 || Math.abs(dy) > 32)
+          a.x += a.dir * speed * (Math.abs(offset) > 34 ? .67 : 1.49) * dt
         if (Math.abs(offset) > 3) a.y += sign(offset) * speed * .95 * dt
         a.set('run')
         return
       }
+      a.flankTarget = undefined
       a.flankUntil = 0
     }
     // Враг блокирует видимое продолжение серии. Захват или удар в прыжке обходят блок.
@@ -957,6 +977,7 @@ export class Combat implements Match {
     b.hp -= points
     b.flash = 1
     b.chain = 0
+    b.flankTarget = undefined
     b.flankUntil = 0
     b.charge = false
     b.thrownBy = undefined

@@ -15,9 +15,16 @@ const keys = [...Object.keys(heights),'sprint','sprint2','arms1','arms2','aerial
 export function actorsReady(s:Phaser.Scene){
   return keys.every(k=>s.textures.exists(k))&&heroes.every(k=>s.textures.exists('face-'+k))
 }
-export function loadActors(s:Phaser.Scene) {
+export function loadActors(s:Phaser.Scene,portraits?:ReadonlyMap<Hero,HTMLImageElement>) {
   for(const k of keys)if(!s.textures.exists(k))s.load.atlas(k,asset('fighters/'+k+'.png'),asset('fighters/'+k+'.json'))
-  for(const k of heroes)if(!s.textures.exists('face-'+k))s.load.image('face-'+k,asset('fighters/'+(k==='lev'||k==='boris'?'card-':'face-')+k+'.png'))
+  for(const k of heroes){
+    const key='face-'+k
+    if(s.textures.exists(key))continue
+    const card=k==='lev'||k==='boris'
+    const img=card&&portraits?.get(k)
+    if(img&&img.complete&&img.naturalWidth)s.textures.addImage(key,img)
+    else s.load.image(key,asset('fighters/'+(card?'card-':'face-')+k+'.png'))
+  }
 }
 
 // Смена палитры одежды без тонирования кожи, обуви и контуров.

@@ -86,7 +86,7 @@ class Street extends Phaser.Scene {
       }
     })
     preloadCity(this)
-    loadActors(this)
+    loadActors(this,this.menu.portraits)
     this.load.start()
   }
 
@@ -147,6 +147,7 @@ class Street extends Phaser.Scene {
     if(p.difficulty)this.opts.difficulty=p.difficulty
     this.level=p.level
     this.carrying=p
+    if(p.level===campaign.length-1)this.menu.prepareEnding()
     this.duo=!!p.partner
     this.second=false
     this.selected=p.hero
@@ -178,7 +179,7 @@ class Street extends Phaser.Scene {
     if(loaded())return ready()
     this.change('loading')
     const busy=this.load.isLoading()
-    if(!busy)loadActors(this)
+    if(!busy)loadActors(this,this.menu.portraits)
     if(!busy||p.level!==0)preloadCity(this,p.level)
     this.load.once('complete',ready)
     if(!busy)this.load.start()
@@ -402,6 +403,7 @@ class Street extends Phaser.Scene {
         }
         if(!this.bossMusic&&m.fighters.some(f=>isBoss(f.kind))){
           this.bossMusic=true
+          if(m.level===campaign.length-1)this.menu.prepareEnding()
           this.soundFx.setStage(m.level,true)
         }
         for(const e of m.effects){
