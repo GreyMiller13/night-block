@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070a15">
+  <link rel="icon" href="data:,">
+  <title>Ночной квартал</title>
+</head>
+<body>
+  <main id="stage" aria-label="Ночной квартал">
+    <div id="game"></div>
+    <canvas id="hud" width="960" height="540" aria-hidden="true"></canvas>
+    <div id="panel" aria-live="polite">
+      <section class="loading"><h1>НОЧНОЙ КВАРТАЛ</h1><p>НОЧНЫЕ УЛИЦЫ</p><progress value="0" max="1"></progress></section>
+    </div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

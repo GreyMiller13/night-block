@@ -1,0 +1,51 @@
+name: Публикация игры на GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Сборка игры
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Относительные пути нужны при запуске игры из подкаталога сайта.
+      - run: npm run build -- --base=./
+      - name: Добавить лицензии движка и шрифтов
+        run: |
+          cat node_modules/phaser/LICENSE.md \
+              node_modules/@fontsource/press-start-2p/LICENSE \
+              node_modules/@fontsource/russo-one/LICENSE > dist/licenses.txt
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    name: Публикация
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

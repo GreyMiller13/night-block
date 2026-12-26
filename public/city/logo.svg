@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 660 344" width="1320" height="688">
+<title>Ночной квартал</title>
+<defs>
+ <linearGradient id="ice" x1="0" x2="0" y1="0" y2="1">
+  <stop stop-color="#fff"/><stop offset=".46" stop-color="#fff7df"/><stop offset=".47" stop-color="#83e9fc"/><stop offset=".72" stop-color="#befcff"/><stop offset="1" stop-color="white"/>
+ </linearGradient>
+ <linearGradient id="fire" x1="0" x2="0" y1="0" y2="1">
+  <stop stop-color="#fffcd0"/><stop offset=".45" stop-color="#ffdc3d"/><stop offset=".46" stop-color="#ffab23"/><stop offset="1" stop-color="#ff5223"/>
+ </linearGradient>
+ <path id="N" d="M0 0H22V35H43V0H65V94H43V56H22V94H0Z"/>
+ <path id="O" d="M12 0H54L65 11V83L54 94H11L0 83V11ZM22 20V74H43V20Z"/>
+ <path id="V" d="M0 0H22V41H43V0H65V94H43V61H12L0 49Z"/>
+ <path id="I" d="M0 0H21V47L44 0H65V94H44V47L21 94H0ZM9 -23H23L26 -18H40L43 -23H57L51 -7H15Z"/>
+ <path id="K" d="M0 0H22V36H28L44 0H69L47 45L69 94H44L28 56H22V94H0Z"/>
+ <path id="B" d="M0 0H53L64 10V38L56 46L65 55V83L53 94H0ZM22 18V37H42V18ZM22 55V76H43V55Z"/>
+ <path id="A" d="M0 94L10 0H56L66 94H44L42 73H24L22 94ZM25 54H41L37 19H29Z"/>
+ <path id="P" d="M0 0H54L65 11V52L54 63H22V94H0ZM22 19V44H43V19Z"/>
+ <path id="T" d="M-1 0H67V21H44V94H22V21H-1Z"/>
+ <path id="L" d="M-3 94L7 0H65V94H43V20H27L20 94Z"/>
+ <g id="night" transform="translate(4 0) scale(1.16 1)">
+  <use xlink:href="#N"/><use xlink:href="#O" x="76"/><use xlink:href="#V" x="152"/><use xlink:href="#N" x="228"/><use xlink:href="#O" x="304"/><use xlink:href="#I" x="380"/>
+ </g>
+ <g id="block" transform="translate(27 107) scale(1.04 1.03)">
+  <use xlink:href="#K"/><use xlink:href="#B" x="76"/><use xlink:href="#A" x="152"/><use xlink:href="#P" x="228"/><use xlink:href="#T" x="304"/><use xlink:href="#A" x="380"/><use xlink:href="#L" x="456"/>
+ </g>
+ <g id="both"><use xlink:href="#night"/><use xlink:href="#block"/></g>
+ <path id="star" d="M0 -19L6 -6L21 -5L10 5L13 19L0 12L-14 19L-10 5L-21 -5L-6 -6Z"/>
+</defs>
+<g transform="translate(70 85) rotate(-4.3) skewX(-14)" fill-rule="evenodd" stroke-linejoin="round">
+ <path d="M-48 18H560L390 199H-7L201 128H-19L67 88H-44L103 62Z" fill="#ed3646"/>
+ <path d="M-45 32H443L569 74L598 83L222 119H-28L55 103H-40L140 79Z" fill="#111126"/>
+ <use xlink:href="#both" stroke="#080919" stroke-width="19" y="12"/>
+ <use xlink:href="#both" stroke="#0a0a23" stroke-width="19"/>
+ <use xlink:href="#night" stroke="#097994" fill="#097994" stroke-width="6" y="7"/>
+ <use xlink:href="#block" stroke="#ae1b2b" fill="#ae1b2b" stroke-width="6" y="7"/>
+ <use xlink:href="#both" stroke="#090820" stroke-width="7"/>
+ <use xlink:href="#night" fill="url(#ice)" stroke="#fff9db" stroke-width="2"/>
+ <use xlink:href="#block" fill="url(#fire)" stroke="#ffe888" stroke-width="2"/>
+ <path d="M-6 230L206 226L219 239ZM391 226L603 230L377 239Z" stroke="#080919" stroke-width="6" fill="#f73237"/>
+ <g fill="#ffdb31" stroke="#080919" stroke-width="5">
+  <use xlink:href="#star" x="246" y="233"/><use xlink:href="#star" transform="translate(300 233) scale(1.25)"/><use xlink:href="#star" x="353" y="233"/>
+ </g>
+</g></svg>

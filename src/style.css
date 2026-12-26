@@ -1,0 +1,123 @@
+@import '@fontsource/press-start-2p/400.css';
+@import '@fontsource/russo-one/400.css';
+* {box-sizing:border-box}
+:root {--gold:#ffda35;--sky:#47f3fd;--ink:#090b19;--border:#556180;--paper:#fff8df}
+body {margin:0;display:grid;place-items:center;height:100dvh;background:#05060d;overflow:hidden;color:var(--paper);font-family:'Russo One',sans-serif;user-select:none}
+#stage {position:relative;width:min(100vw,177.77778dvh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:#0b0d1b}
+#game,canvas,#panel,.loading,.modal {position:absolute;inset:0;width:100%;height:100%}
+canvas {display:block}
+#hud {pointer-events:none;image-rendering:pixelated}
+#game[hidden],#hud[hidden] {display:none}
+#panel {pointer-events:none}
+button {border:0;pointer-events:auto;font:inherit;cursor:pointer;white-space:nowrap;position:relative;display:flex;align-items:center;justify-content:center;gap:.72cqw;letter-spacing:.04em;transition:color .08s,background .08s,transform .08s;background:#151b30;color:var(--paper);box-shadow:inset 0 0 0 .18cqw var(--border),0 .32cqw #030616,0 0 0 .21cqw #040614;outline:0;font-size:1.45cqw;text-transform:uppercase;height:4.15cqw; padding:0 1.35cqw}
+button.on,button:hover,button:focus-visible {background:var(--gold);color:var(--ink);box-shadow:inset 0 -.36cqw #e79817,inset 0 .21cqw #fffa9e,0 0 0 .23cqw #070614,0 .38cqw #070716;transform:translateY(-.17cqw)}
+button:active{transform:translateY(.2cqw)}
+button svg{width:2cqw;height:2cqw;fill:currentColor}
+button.icon{padding:0;width:4.15cqw}
+button strong {font-weight:400;color:var(--sky)}
+button.on strong,button:hover strong {color:#963d0d}
+button kbd {font:1.05cqw 'Press Start 2P';padding:.46cqw .38cqw .31cqw;border:.17cqw solid currentColor}
+.loading,.modal{display:grid;place-content:center;text-align:center;background:#080b1ad6;pointer-events:auto}
+.loading {background:radial-gradient(ellipse at bottom,#182549,#090c1c 75%)}
+h1,.loading p,.eyebrow{font-family:'Press Start 2P',monospace;font-weight:400}
+h1 {color:var(--gold);margin:0;font-size:3.3cqw;text-shadow:.22cqw .32cqw #872530}
+.loading p,.eyebrow{color:var(--sky);font-size:1.04cqw;letter-spacing:.08em;margin:2.4cqw 0 1.5cqw}
+progress {accent-color:#ffd337;width:100%;height:1.15cqw}
+nav,.row {display:flex;align-items:center;justify-content:center;gap:1.08cqw}
+.practice{position:absolute;right:1.55cqw;top:1.1cqw;text-align:right}
+.practice nav{gap:.8cqw;justify-content:flex-end}
+.practice button{font:1.18cqw 'Russo One';padding:.5cqw 1cqw;flex-direction:column;gap:.22cqw}
+.practice small{font-size:.87cqw;color:var(--sky)}
+.practice button.on small,.practice button:hover small{color:#8e3915}
+.practice p{display:inline-block;margin:.96cqw 0 0;padding:.52cqw 1cqw;background:#070b1cdb;font-size:1.25cqw}
+.practice p b{color:var(--gold);font-weight:400;margin-right:.65cqw}
+.mini {position:absolute;bottom:1.2cqw;right:1.35cqw;opacity:0;transition:opacity .2s}
+.mini .icon {width:3.4cqw;height:3.4cqw}
+.show .mini,.mini:hover{opacity:.86}
+.modal{background:linear-gradient(180deg,#05061ab5,#08081deb)}
+.modal section{padding:2.4cqw 3cqw;background:#0d1226f7;border:.25cqw solid #505d82;box-shadow:0 0 0 .4cqw var(--ink),0 .8cqw 0 #02040e;min-width:44cqw}
+.eyebrow {margin:0 0 1.5cqw}
+.modal h1{font-size:2.65cqw;margin:0 0 2.2cqw}
+.modal p{font-size:1.5cqw;margin:1.3cqw 0 2cqw;color:#e4e6f4}
+.menu {display:grid;grid-template-columns:1fr}
+.menu button{height:3.76cqw}
+.details{width:76cqw}
+table{width:100%;font-size:1.39cqw;line-height:1.8;text-align:center;border-collapse:collapse}
+tr {border-bottom:.12cqw solid #32394d}
+td:first-child, th:first-child{text-align:left}
+th{font-weight:400;color:var(--sky)}
+th:nth-child(2){color:var(--gold)}
+.hints {text-align:left;color:#cbd2e5;font:1.23cqw/1.55 'Russo One';margin:1.26cqw 0 1.72cqw}
+.hints b {font-weight:400;color:#ffd64b}
+.details button{font-size:1.21cqw;padding:0 1.05cqw}
+.tricks div {display:grid;grid-template-columns:13.6cqw auto;text-align:left;align-items:center;font-size:1.32cqw;line-height:1.5;padding:.45cqw 0;border-bottom:.12cqw solid #32394d}
+.tricks b {font-weight:400;color:var(--sky)}
+.modal .tricks+p{font:1.27cqw/1.5 'Russo One';color:#ffdc62;text-align:left}
+.modal .details h1 {font-size:2.2cqw;margin-bottom:1.35cqw}
+button:disabled,button:disabled:hover{opacity:.42;pointer-events:none}
+.modal .choice{padding:2cqw 2.4cqw 1.65cqw;background:linear-gradient(180deg,#0b1024fc,#111729f0)}
+.choice .eyebrow{margin-bottom:1.2cqw}
+.choice h1{font-size:2.25cqw;margin:1.55cqw 0 1.95cqw}
+.cards{display:flex;gap:1.6cqw;margin-bottom:2cqw}
+.fighter{display:block;width:19.1cqw;height:32cqw;text-align:left;background:#12182b;box-shadow:0 0 0 .19cqw #495675,0 .6cqw #070a14;padding:0;white-space:normal;letter-spacing:normal}
+.fighter img{position:absolute;top:0;width:100%;height:19.1cqw;image-rendering:pixelated;display:block;object-fit:cover}
+.fighter.on,.fighter:hover,.fighter:focus-visible {color:var(--paper);background:#222940;box-shadow:0 0 0 .32cqw var(--accent),0 .65cqw #050613;transform:translateY(-.4cqw)}
+.fighter span,.fighter b,.fighter small{position:absolute;display:block;left:1.12cqw;right:1cqw}
+.fighter b{top:20.55cqw;font:1.7cqw 'Press Start 2P';color:var(--accent)}
+.fighter span{top:23.1cqw;font-size:1.21cqw;letter-spacing:.11em}
+.fighter small{top:25.48cqw;text-transform:none;font:1.22cqw/1.32 'Russo One';color:#c8d3e8}
+.guide{margin-left:auto;color:#b1bfda;font-size:1.27cqw}
+.chapters{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2cqw;padding:1cqw 0}
+.chapters button{justify-content:flex-start;gap:1.75cqw;min-width:29cqw}
+.chapters b{font:1.3cqw 'Press Start 2P';color:var(--sky)}
+.chapters button.on b,.chapters button:hover b{color:#932f26}
+.brief{position:absolute;inset:0;pointer-events:auto;background:linear-gradient(90deg,#070919 0%,#060b1cf7 29%,#060918ca 43%,#06081c00 77%);background-size:cover;background-position:center;display:flex;align-items:center}
+.brief article{margin-left:5.4cqw;width:43cqw;text-shadow:.1cqw .15cqw #080d21}
+.brief .eyebrow{font-size:1.21cqw;letter-spacing:.08em}
+.brief h1{font-size:2.95cqw;line-height:1.44;margin:2.4cqw 0}
+.brief p,.brief .task{font:1.7cqw/1.45 'Russo One';margin:0 0 1.5cqw;max-width:40cqw}
+.brief .task{color:#ffdc62}
+.brief .hint{font:1.32cqw/1.45 'Russo One';color:#d1d9ee;padding:.4cqw 1.35cqw;border-left:.3cqw solid var(--sky)}
+.brief nav{justify-content:flex-start;margin-top:3.4cqw}
+.brief nav button{min-width:13cqw}
+.finale article{width:34cqw}
+.finale h1{font-size:4cqw}
+.finale p{font-size:1.55cqw}
+.choice .row button{font-size:1.29cqw}
+.opening{position:absolute;inset:0;overflow:hidden}
+button.opening,button.opening:is(:hover,:active,.on,:focus-visible){
+  position:absolute;inset:0;width:100%;height:100%;padding:0;box-shadow:none;
+  background:#030719;transform:none;display:block;cursor:pointer;overflow:hidden
+}
+.opening img,.opening .rain,.opening .rain i,.opening .start{display:block;position:absolute;pointer-events:none}
+.opening .poster{inset:0;width:100%;height:100%;object-fit:cover;animation:lightning 7.2s ease-out infinite}
+.opening .rain{inset:0;background:linear-gradient(90deg,rgba(0,0,31,.27),transparent 59%)}
+.opening .rain i{top:-10%;width:.105cqw;height:5.7cqw;background:linear-gradient(transparent,#b6d7ff98);animation:rainfall linear infinite}
+.opening .logo{width:46%;top:13%;left:.3%;filter:drop-shadow(.6cqw .8cqw 0 #02041799);animation:arrival .58s cubic-bezier(.15,.83,.3,1.22) both}
+.opening .start{top:68%;left:5.2%;width:29%;font:2.55cqw 'Press Start 2P';color:var(--gold);text-shadow:.2cqw .3cqw #a42828,-.15cqw -.15cqw var(--ink);filter:drop-shadow(0 .3cqw .1cqw #000);animation:awaken .5s .44s both}
+.opening .start:before{content:"";position:absolute;inset:-1.6cqw -2.7cqw;z-index:-1;background:linear-gradient(90deg,transparent,#040618e6 18%,#05081ce6 82%,transparent)}
+.opening .start b{font-weight:400;line-height:1.5;letter-spacing:.07em}
+.opening b:before,.opening b:after{content:"";width:1.14cqw;height:1.65cqw;display:inline-block;background:var(--gold);margin:0 1.6cqw;clip-path:polygon(0 0,100% 50%,0 100%);animation:signal 1.12s steps(2) infinite}
+.opening b:after{transform:rotate(180deg)}
+.opening small{font-size:1cqw;letter-spacing:.08em;display:block;color:white;text-shadow:.17cqw .22cqw #070718;margin-top:.7cqw}
+.title-screen .poster,.backdrop .poster{animation:none}
+.title-screen .rain{background:linear-gradient(90deg,#03071bf2,#070824b8 24%,transparent 53%),linear-gradient(0deg,#07091b77,transparent 20%)}
+.title-screen .logo{width:37%;left:1.6%;top:3%;animation:liftLogo .32s ease-out both}
+.title-menu{position:absolute;left:4.7%;bottom:13.6%;width:29%;flex-direction:column;align-items:stretch;gap:.45cqw;animation:awaken .32s ease-out both}
+.title-menu button{justify-content:space-between;font-size:1.77cqw;letter-spacing:.055em;text-shadow:.12cqw .19cqw #07081c;padding:0 2cqw 0 3.65cqw;height:4.14cqw;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);box-shadow:inset 0 -.13cqw #49639669;background:linear-gradient(90deg,#192241eb,#0c1026db);transition:transform .12s}
+.title-menu button:before{content:'';position:absolute;left:1.32cqw;width:1.45cqw;height:1.58cqw;background:#ff4047;clip-path:polygon(0 0,50% 0,100% 50%,50% 100%,0 100%,50% 50%);opacity:0}
+.title-menu button.on,.title-menu button:focus-visible{background:linear-gradient(98deg,#ff9533 1%,#ffdb36 16%,#ffdf41 87%,#ffad17 87% 89%,#ffdf41 89% 91%,#ffad17 91% 93%,#ffdf41 93%);box-shadow:inset 0 .22cqw #fff9a3,inset 0 -.32cqw #f57914;color:#0b0c1e;transform:translateX(1cqw);text-shadow:none;padding-right:4.6cqw}
+.title-menu button.on:before{opacity:1;background:#a12918}
+.title-menu button:hover:not(.on){color:var(--paper)}
+.title-menu kbd{font-size:.89cqw;color:#b9c9e8;letter-spacing:0;border:0;padding:0}
+.title-menu .on kbd{color:#8e3116}
+.title-screen footer{position:absolute;left:5.1%;bottom:3.3%;display:flex;align-items:center;gap:1.7cqw;font-size:1.16cqw;color:#d4def9;text-shadow:.15cqw .18cqw #030416}
+.title-screen footer nav{gap:.65cqw}
+.title-screen button.icon{height:3.35cqw;width:3.35cqw}
+@keyframes liftLogo{from{transform:translate(-3%,35%) scale(1.24)}}
+@keyframes arrival{from{transform:translateX(-104%)}to{transform:none}}
+@keyframes rainfall{to{transform:translate(-12cqw,68cqw) skewX(-11deg)}}
+@keyframes lightning{0%,5%,8%,100%{filter:none}3%{filter:brightness(1.34)}}
+@keyframes signal{50%{opacity:.36}}
+@keyframes awaken{from{opacity:0;transform:translateY(25%)}}
+@media(prefers-reduced-motion:reduce){.opening *,.opening b:after,.opening b:before{animation:none!important}.opening .rain i{display:none}}
