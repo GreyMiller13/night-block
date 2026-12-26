@@ -25,14 +25,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Относительные пути нужны при запуске игры из подкаталога сайта.
-      - run: npm run build -- --base=./
-      - name: Добавить лицензии движка и шрифтов
-        run: |
-          cat node_modules/phaser/LICENSE.md \
-              node_modules/@fontsource/press-start-2p/LICENSE \
-              node_modules/@fontsource/russo-one/LICENSE > dist/licenses.txt
-      - uses: actions/upload-pages-artifact@v4
+      - run: npm run pages
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 

@@ -12,9 +12,12 @@ export const heights: Record<Kind,number> = {
 }
 const opponents:Kind[] = [...gangs,...bosses.slice(1,-1)]
 const keys = [...Object.keys(heights),'sprint','sprint2','arms1','arms2','aerial','blades','streetarms','loot',...superKeys]
+export function actorsReady(s:Phaser.Scene){
+  return keys.every(k=>s.textures.exists(k))&&heroes.every(k=>s.textures.exists('face-'+k))
+}
 export function loadActors(s:Phaser.Scene) {
-  for(const k of keys) s.load.atlas(k,asset('fighters/'+k+'.png'),asset('fighters/'+k+'.json'))
-  for(const k of heroes)s.load.image('face-'+k,asset('fighters/'+(k==='lev'||k==='boris'?'card-':'face-')+k+'.png'))
+  for(const k of keys)if(!s.textures.exists(k))s.load.atlas(k,asset('fighters/'+k+'.png'),asset('fighters/'+k+'.json'))
+  for(const k of heroes)if(!s.textures.exists('face-'+k))s.load.image('face-'+k,asset('fighters/'+(k==='lev'||k==='boris'?'card-':'face-')+k+'.png'))
 }
 
 // Смена палитры одежды без тонирования кожи, обуви и контуров.

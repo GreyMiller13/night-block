@@ -6,6 +6,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
+    "pages": "tsc --noEmit && node tools/pages.mjs",
     "release": "npm run build && node tools/portable.mjs"
   },
   "dependencies": {
@@ -15,6 +16,7 @@
     "@fontsource/press-start-2p": "^6.0.0",
     "@fontsource/russo-one": "^6.0.0",
     "pngjs": "^7.0.0",
+    "sharp": "^0.35.6",
     "typescript": "~5.9.3",
     "vite": "^7.3.8"
   }

@@ -5,7 +5,7 @@ import { Practice } from './practice'
 import { Controller } from './controls'
 import { Sound } from './sound'
 import { Hud } from './hud'
-import { Actors,loadActors } from './actors'
+import { Actors,actorsReady,loadActors } from './actors'
 import { createCity,preloadCity,cityKeys } from './city'
 import { Menu,type Options,type Screen } from './menu'
 import { heroes,type Fighter,type Match,type Hero,type Difficulty } from './types'
@@ -60,15 +60,6 @@ class Street extends Phaser.Scene {
   private carrying?:Progress
   private bossMusic=false
 
-  preload(){
-    const meter=document.querySelector('progress')!
-    const onProgress=(p:number)=>{meter.value=p}
-    this.load.on('progress',onProgress)
-    this.load.once('complete',()=>this.load.off('progress',onProgress))
-    preloadCity(this)
-    loadActors(this)
-  }
-
   create(){
     this.city=createCity(this)
     this.actors=new Actors(this)
@@ -87,6 +78,16 @@ class Street extends Phaser.Scene {
     document.addEventListener('visibilitychange',()=>document.hidden?blur():focus())
     this.soundFx.setMuted(this.opts.muted)
     this.title(true)
+    // Пока игрок выбирает героя, Phaser загружает спрайты и первый район.
+    this.load.on('progress',(p:number)=>{
+      if(this.screen==='loading'){
+        const meter=document.querySelector('progress')
+        if(meter)meter.value=p
+      }
+    })
+    preloadCity(this)
+    loadActors(this)
+    this.load.start()
   }
 
   private title(intro=false){
@@ -149,8 +150,9 @@ class Street extends Phaser.Scene {
     this.duo=!!p.partner
     this.second=false
     this.selected=p.hero
+    const loaded=()=>actorsReady(this)&&cityKeys(p.level).every(k=>this.textures.exists(k))
     const ready=()=>{
-      if(!cityKeys(this.level).every(k=>this.textures.exists(k)))return this.change('error')
+      if(!loaded())return this.change('error')
       this.elapsed=p.elapsed
       this.model=p.practice?new Practice(p.hero):new Combat(p.hero,this.duo,this.opts.friendly,p.stage,p.level,p.partner,this.opts.difficulty,true)
       for(const a of this.players()){
@@ -173,11 +175,13 @@ class Street extends Phaser.Scene {
       if(!this.arcade&&p.stage===0)this.change('brief')
       else this.fight()
     }
-    if(cityKeys(p.level).every(k=>this.textures.exists(k)))return ready()
+    if(loaded())return ready()
     this.change('loading')
-    preloadCity(this,p.level)
+    const busy=this.load.isLoading()
+    if(!busy)loadActors(this)
+    if(!busy||p.level!==0)preloadCity(this,p.level)
     this.load.once('complete',ready)
-    this.load.start()
+    if(!busy)this.load.start()
   }
   private fight(){
     this.fightStarted=this.clockMs
